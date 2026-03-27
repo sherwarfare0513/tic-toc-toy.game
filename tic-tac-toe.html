@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe</title>
+    <style>
+        :root {
+            --bg: #f4f7fb;
+            --panel: rgba(255, 255, 255, 0.88);
+            --text: #102033;
+            --muted: #5b6b7d;
+            --accent: #0f766e;
+            --accent-2: #2563eb;
+            --line: rgba(16, 32, 51, 0.12);
+            --shadow: 0 24px 60px rgba(37, 99, 235, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top left, rgba(15, 118, 110, 0.14), transparent 28%),
+                radial-gradient(circle at bottom right, rgba(37, 99, 235, 0.14), transparent 26%),
+                linear-gradient(135deg, #f8fbff, var(--bg));
+        }
+
+        .game-card {
+            width: min(100%, 520px);
+            background: var(--panel);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 28px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+        }
+
+        .eyebrow {
+            margin: 0 0 10px;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(2.2rem, 6vw, 3.2rem);
+        }
+
+        .subtitle {
+            margin: 12px 0 24px;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+            padding: 16px 18px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.72);
+            margin-bottom: 20px;
+        }
+
+        .status-text {
+            font-weight: 700;
+        }
+
+        .turn-badge {
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: #dbeafe;
+            color: var(--accent-2);
+            font-weight: 700;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .cell {
+            aspect-ratio: 1 / 1;
+            border: 0;
+            border-radius: 22px;
+            background: white;
+            border: 1px solid var(--line);
+            font-size: clamp(2rem, 10vw, 3.6rem);
+            font-weight: 800;
+            color: var(--text);
+            cursor: pointer;
+            transition: transform 0.16s ease, background 0.16s ease;
+        }
+
+        .cell:hover:not(:disabled) {
+            transform: translateY(-2px);
+            background: #f8fbff;
+        }
+
+        .cell.x {
+            color: var(--accent);
+        }
+
+        .cell.o {
+            color: var(--accent-2);
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+        }
+
+        .btn {
+            border: 0;
+            cursor: pointer;
+            border-radius: 16px;
+            padding: 14px 18px;
+            font-size: 1rem;
+            font-weight: 700;
+            transition: transform 0.16s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: white;
+        }
+
+        .secondary {
+            background: white;
+            color: var(--text);
+            border: 1px solid var(--line);
+        }
+
+        .scoreboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .score {
+            padding: 16px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.76);
+            border: 1px solid var(--line);
+            text-align: center;
+        }
+
+        .score span {
+            display: block;
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .score strong {
+            font-size: 1.4rem;
+        }
+
+        @media (max-width: 540px) {
+            .game-card {
+                padding: 22px 18px;
+                border-radius: 22px;
+            }
+
+            .status-bar,
+            .scoreboard {
+                grid-template-columns: 1fr;
+            }
+
+            .status-bar {
+                display: grid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="game-card">
+        <p class="eyebrow">Classic Game</p>
+        <h1>Tic Tac Toe</h1>
+        <p class="subtitle">
+            A simple and modern Tic Tac Toe game built with HTML, CSS, and JavaScript.
+            Play turn by turn, track the score, and restart anytime.
+        </p>
+
+        <section class="status-bar">
+            <div class="status-text" id="statusText">Player X's turn</div>
+            <div class="turn-badge" id="turnBadge">Turn: X</div>
+        </section>
+
+        <section class="board" id="board">
+            <button class="cell" type="button" data-index="0"></button>
+            <button class="cell" type="button" data-index="1"></button>
+            <button class="cell" type="button" data-index="2"></button>
+            <button class="cell" type="button" data-index="3"></button>
+            <button class="cell" type="button" data-index="4"></button>
+            <button class="cell" type="button" data-index="5"></button>
+            <button class="cell" type="button" data-index="6"></button>
+            <button class="cell" type="button" data-index="7"></button>
+            <button class="cell" type="button" data-index="8"></button>
+        </section>
+
+        <div class="controls">
+            <button class="btn primary" id="restartBtn" type="button">Restart Game</button>
+            <button class="btn secondary" id="resetScoreBtn" type="button">Reset Score</button>
+        </div>
+
+        <section class="scoreboard">
+            <div class="score">
+                <span>Player X</span>
+                <strong id="scoreX">0</strong>
+            </div>
+            <div class="score">
+                <span>Draws</span>
+                <strong id="scoreDraw">0</strong>
+            </div>
+            <div class="score">
+                <span>Player O</span>
+                <strong id="scoreO">0</strong>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const board = Array(9).fill("");
+        const cells = document.querySelectorAll(".cell");
+        const statusText = document.getElementById("statusText");
+        const turnBadge = document.getElementById("turnBadge");
+        const scoreX = document.getElementById("scoreX");
+        const scoreO = document.getElementById("scoreO");
+        const scoreDraw = document.getElementById("scoreDraw");
+        const restartBtn = document.getElementById("restartBtn");
+        const resetScoreBtn = document.getElementById("resetScoreBtn");
+
+        let currentPlayer = "X";
+        let gameActive = true;
+        let scores = { X: 0, O: 0, draw: 0 };
+
+        const winningPatterns = [
+            [0, 1, 2],
+            [3, 4, 5],
+            [6, 7, 8],
+            [0, 3, 6],
+            [1, 4, 7],
+            [2, 5, 8],
+            [0, 4, 8],
+            [2, 4, 6]
+        ];
+
+        function updateStatus(message) {
+            statusText.textContent = message;
+            turnBadge.textContent = gameActive ? `Turn: ${currentPlayer}` : "Game Over";
+        }
+
+        function updateScores() {
+            scoreX.textContent = scores.X;
+            scoreO.textContent = scores.O;
+            scoreDraw.textContent = scores.draw;
+        }
+
+        function checkWinner() {
+            for (const pattern of winningPatterns) {
+                const [a, b, c] = pattern;
+                if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                    return board[a];
+                }
+            }
+            return null;
+        }
+
+        function handleMove(index) {
+            if (!gameActive || board[index]) {
+                return;
+            }
+
+            board[index] = currentPlayer;
+            cells[index].textContent = currentPlayer;
+            cells[index].classList.add(currentPlayer.toLowerCase());
+
+            const winner = checkWinner();
+            if (winner) {
+                gameActive = false;
+                scores[winner] += 1;
+                updateScores();
+                updateStatus(`Player ${winner} wins!`);
+                disableBoard();
+                return;
+            }
+
+            if (board.every((cell) => cell)) {
+                gameActive = false;
+                scores.draw += 1;
+                updateScores();
+                updateStatus("It's a draw!");
+                disableBoard();
+                return;
+            }
+
+            currentPlayer = currentPlayer === "X" ? "O" : "X";
+            updateStatus(`Player ${currentPlayer}'s turn`);
+        }
+
+        function disableBoard() {
+            cells.forEach((cell) => {
+                cell.disabled = true;
+            });
+        }
+
+        function enableBoard() {
+            cells.forEach((cell) => {
+                cell.disabled = false;
+            });
+        }
+
+        function restartGame() {
+            board.fill("");
+            currentPlayer = "X";
+            gameActive = true;
+
+            cells.forEach((cell) => {
+                cell.textContent = "";
+                cell.disabled = false;
+                cell.classList.remove("x", "o");
+            });
+
+            updateStatus("Player X's turn");
+        }
+
+        function resetScore() {
+            scores = { X: 0, O: 0, draw: 0 };
+            updateScores();
+            restartGame();
+        }
+
+        cells.forEach((cell) => {
+            cell.addEventListener("click", () => handleMove(Number(cell.dataset.index)));
+        });
+
+        restartBtn.addEventListener("click", restartGame);
+        resetScoreBtn.addEventListener("click", resetScore);
+
+        enableBoard();
+        updateScores();
+        updateStatus("Player X's turn");
+    </script>
+</body>
+</html>
